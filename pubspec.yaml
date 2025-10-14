@@ -1,6 +1,8 @@
 name: dart_backend_framework
 description: A full-featured, secure backend framework for Dart
 version: 1.0.0
+homepage: https://github.com/dart-backend-framework/dart-backend-framework
+repository: https://github.com/dart-backend-framework/dart-backend-framework
 
 environment:
   sdk: ^3.0.0

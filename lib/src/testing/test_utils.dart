@@ -17,13 +17,15 @@ class TestDatabase implements DatabaseManager {
   }
 
   @override
-  Future<List<Map<String, dynamic>>> query(String sql, [List<dynamic>? parameters]) async {
+  Future<List<Map<String, dynamic>>> query(String sql,
+      [List<dynamic>? parameters]) async {
     // Simple mock implementation
     return [];
   }
 
   @override
-  Future<Map<String, dynamic>?> queryOne(String sql, [List<dynamic>? parameters]) async {
+  Future<Map<String, dynamic>?> queryOne(String sql,
+      [List<dynamic>? parameters]) async {
     final results = await query(sql, parameters);
     return results.isNotEmpty ? results.first : null;
   }
@@ -124,7 +126,8 @@ class MockQueryBuilder implements QueryBuilder {
 
   @override
   QueryBuilder whereBetween(String column, dynamic start, dynamic end) {
-    _wheres.add({'column': column, 'start': start, 'end': end, 'operator': 'between'});
+    _wheres.add(
+        {'column': column, 'start': start, 'end': end, 'operator': 'between'});
     return this;
   }
 
@@ -136,7 +139,8 @@ class MockQueryBuilder implements QueryBuilder {
 
   @override
   QueryBuilder whereRaw(String condition, [List<dynamic>? parameters]) {
-    _wheres.add({'condition': condition, 'parameters': parameters, 'operator': 'raw'});
+    _wheres.add(
+        {'condition': condition, 'parameters': parameters, 'operator': 'raw'});
     return this;
   }
 
@@ -176,7 +180,8 @@ class MockQueryBuilder implements QueryBuilder {
 
     // Apply where conditions
     for (final where in _wheres) {
-      results = results.where((row) => _matchesWhereCondition(row, where)).toList();
+      results =
+          results.where((row) => _matchesWhereCondition(row, where)).toList();
     }
 
     // Apply ordering
@@ -229,9 +234,7 @@ class MockQueryBuilder implements QueryBuilder {
     final startIndex = (page - 1) * perPage;
     final endIndex = startIndex + perPage;
     final pageData = allResults.sublist(
-      startIndex.clamp(0, totalCount),
-      endIndex.clamp(0, totalCount)
-    );
+        startIndex.clamp(0, totalCount), endIndex.clamp(0, totalCount));
 
     return PaginationResult(
       data: pageData,
@@ -274,7 +277,8 @@ class MockQueryBuilder implements QueryBuilder {
     return originalLength - table.length;
   }
 
-  bool _matchesWhereCondition(Map<String, dynamic> row, Map<String, dynamic> where) {
+  bool _matchesWhereCondition(
+      Map<String, dynamic> row, Map<String, dynamic> where) {
     final operator = where['operator'];
     switch (operator) {
       case '=':
@@ -390,10 +394,10 @@ class TestUtils {
   }
 
   static String generateRandomString(int length) {
-    const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    const chars =
+        'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
     final random = Random();
-    return String.fromCharCodes(
-      Iterable.generate(length, (_) => chars.codeUnitAt(random.nextInt(chars.length)))
-    );
+    return String.fromCharCodes(Iterable.generate(
+        length, (_) => chars.codeUnitAt(random.nextInt(chars.length))));
   }
 }

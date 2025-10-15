@@ -22,11 +22,11 @@ class JsonLogFormatter implements LogFormatter {
       'message': entry.message,
       'context': entry.context,
     };
-    
+
     if (entry.stackTrace != null) {
       json['stack_trace'] = entry.stackTrace.toString();
     }
-    
+
     return _jsonEncode(json);
   }
 
@@ -34,13 +34,13 @@ class JsonLogFormatter implements LogFormatter {
     // Simple JSON encoding - in production you'd use dart:convert
     final buffer = StringBuffer('{');
     final entries = json.entries.where((e) => e.value != null);
-    
+
     for (int i = 0; i < entries.length; i++) {
       final entry = entries.elementAt(i);
       if (i > 0) buffer.write(',');
-      
+
       buffer.write('"${entry.key}":');
-      
+
       if (entry.value is String) {
         buffer.write('"${_escapeString(entry.value)}"');
       } else if (entry.value is Map) {
@@ -49,7 +49,7 @@ class JsonLogFormatter implements LogFormatter {
         buffer.write(entry.value.toString());
       }
     }
-    
+
     buffer.write('}');
     return buffer.toString();
   }
@@ -75,9 +75,11 @@ class ColoredLogFormatter implements LogFormatter {
   @override
   String format(LogEntry entry) {
     final timestamp = _gray + entry.timestamp.toIso8601String() + _reset;
-    final level = _getLevelColor(entry.level) + entry.level.name.toUpperCase().padRight(5) + _reset;
+    final level = _getLevelColor(entry.level) +
+        entry.level.name.toUpperCase().padRight(5) +
+        _reset;
     final message = entry.message;
-    
+
     return '[$timestamp] $level: $message';
   }
 

@@ -26,27 +26,28 @@ class RateLimiter {
 
       final key = _generateKey(context);
       final current = await _getCurrentCount(key);
-      
+
       if (current >= maxRequests) {
         final resetTime = await _getResetTime(key);
-        
+
         context.response.headers({
           'x-ratelimit-limit': maxRequests.toString(),
           'x-ratelimit-remaining': '0',
           'x-ratelimit-reset': resetTime.toString(),
         });
-        
+
         context.response.status(429).json({
           'error': 'Too Many Requests',
           'message': 'Rate limit exceeded. Try again later.',
-          'reset_at': DateTime.fromMillisecondsSinceEpoch(resetTime * 1000).toIso8601String(),
+          'reset_at': DateTime.fromMillisecondsSinceEpoch(resetTime * 1000)
+              .toIso8601String(),
         });
         return;
       }
 
       // Increment counter
       await _incrementCounter(key);
-      
+
       // Add rate limit headers
       context.response.headers({
         'x-ratelimit-limit': maxRequests.toString(),
@@ -63,7 +64,9 @@ class RateLimiter {
         return 'rate_limit:${context.request.remoteAddress}';
       case 'user':
         final user = context.local('user');
-        return user != null ? 'rate_limit:user:${user}' : 'rate_limit:${context.request.remoteAddress}';
+        return user != null
+            ? 'rate_limit:user:${user}'
+            : 'rate_limit:${context.request.remoteAddress}';
       default:
         return 'rate_limit:${context.request.remoteAddress}';
     }

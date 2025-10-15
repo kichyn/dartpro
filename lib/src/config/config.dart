@@ -20,7 +20,7 @@ class ConfigManager {
       final file = File(path);
       if (await file.exists()) {
         final content = await file.readAsString();
-        
+
         if (path.endsWith('.yaml') || path.endsWith('.yml')) {
           final yaml = loadYaml(content);
           _config = _convertYamlToMap(yaml);
@@ -46,7 +46,7 @@ class ConfigManager {
     // Check environment variables first (with uppercase and underscores)
     final envKey = key.toUpperCase().replaceAll('.', '_');
     final envValue = _env[envKey];
-    
+
     if (envValue != null) {
       return _convertValue<T>(envValue, defaultValue);
     }
@@ -116,7 +116,7 @@ class ConfigManager {
   dynamic _getNestedValue(Map<String, dynamic> map, String key) {
     final parts = key.split('.');
     dynamic current = map;
-    
+
     for (final part in parts) {
       if (current is Map<String, dynamic> && current.containsKey(part)) {
         current = current[part];
@@ -124,26 +124,26 @@ class ConfigManager {
         return null;
       }
     }
-    
+
     return current;
   }
 
   void _setNestedValue(Map<String, dynamic> map, String key, dynamic value) {
     final parts = key.split('.');
     Map<String, dynamic> current = map;
-    
+
     for (int i = 0; i < parts.length - 1; i++) {
       final part = parts[i];
       current[part] ??= <String, dynamic>{};
       current = current[part] as Map<String, dynamic>;
     }
-    
+
     current[parts.last] = value;
   }
 
   T _convertValue<T>(dynamic value, T? defaultValue) {
     if (value == null) return defaultValue!;
-    
+
     if (T == String) return value.toString() as T;
     if (T == int) return int.parse(value.toString()) as T;
     if (T == double) return double.parse(value.toString()) as T;
@@ -151,7 +151,7 @@ class ConfigManager {
       final str = value.toString().toLowerCase();
       return (str == 'true' || str == '1') as T;
     }
-    
+
     return value as T;
   }
 

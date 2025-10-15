@@ -14,13 +14,13 @@ abstract class Job {
   Duration get timeout => const Duration(minutes: 5);
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'type': type,
-    'payload': payload,
-    'attempts': attempts,
-    'name': name,
-    'data': data,
-  };
+        'id': id,
+        'type': type,
+        'payload': payload,
+        'attempts': attempts,
+        'name': name,
+        'data': data,
+      };
 
   static Job fromJson(Map<String, dynamic> json) {
     // This would need to be implemented based on job types
@@ -108,7 +108,7 @@ class JobQueue {
     } catch (e) {
       print('Job ${job.name} failed: $e');
       completer.completeError(e);
-      
+
       // Retry logic could be implemented here
     } finally {
       _running.remove(job.name);
@@ -118,14 +118,14 @@ class JobQueue {
   void _scheduleCronJob(Job job, String cronExpression) {
     // Simplified cron parsing - implement full cron syntax as needed
     Duration interval;
-    
+
     if (cronExpression.startsWith('*/')) {
       final minutes = int.parse(cronExpression.substring(2).split(' ')[0]);
       interval = Duration(minutes: minutes);
     } else {
       interval = const Duration(hours: 1); // Default
     }
-    
+
     Timer.periodic(interval, (_) => add(job));
   }
 
@@ -152,8 +152,8 @@ class EmailJob extends Job {
     required this.body,
     String? id,
     int attempts = 0,
-  }) : _id = id ?? DateTime.now().millisecondsSinceEpoch.toString(),
-       _attempts = attempts;
+  })  : _id = id ?? DateTime.now().millisecondsSinceEpoch.toString(),
+        _attempts = attempts;
 
   @override
   String get id => _id;
@@ -163,10 +163,10 @@ class EmailJob extends Job {
 
   @override
   Map<String, dynamic> get payload => {
-    'to': to,
-    'subject': subject,
-    'body': body,
-  };
+        'to': to,
+        'subject': subject,
+        'body': body,
+      };
 
   @override
   int get attempts => _attempts;
@@ -176,10 +176,10 @@ class EmailJob extends Job {
 
   @override
   Map<String, dynamic> get data => {
-    'to': to,
-    'subject': subject,
-    'body': body,
-  };
+        'to': to,
+        'subject': subject,
+        'body': body,
+      };
 
   @override
   Future<void> execute() async {

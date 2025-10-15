@@ -43,13 +43,15 @@ class User {
   }
 
   bool hasRole(String role) => roles.contains(role);
-  bool hasAnyRole(List<String> checkRoles) => checkRoles.any((role) => roles.contains(role));
+  bool hasAnyRole(List<String> checkRoles) =>
+      checkRoles.any((role) => roles.contains(role));
 }
 
 abstract class UserProvider {
   Future<User?> findById(String id);
   Future<User?> findByEmail(String email);
-  Future<User> create(String email, String password, {String? name, Map<String, dynamic>? data});
+  Future<User> create(String email, String password,
+      {String? name, Map<String, dynamic>? data});
   Future<bool> verifyPassword(String email, String password);
   Future<void> updatePassword(String id, String newPassword);
   Future<void> updateUser(String id, Map<String, dynamic> updates);
@@ -72,11 +74,11 @@ class AuthenticationManager {
     this.lockoutDuration = const Duration(minutes: 15),
   });
 
-
   Future<String?> authenticate(String email, String password) async {
     // Check for rate limiting
     if (await _isAccountLocked(email)) {
-      throw AuthenticationException('Account temporarily locked due to too many failed attempts');
+      throw AuthenticationException(
+          'Account temporarily locked due to too many failed attempts');
     }
 
     try {
@@ -107,14 +109,16 @@ class AuthenticationManager {
     return null;
   }
 
-  Future<String> register(String email, String password, {String? name, Map<String, dynamic>? data}) async {
+  Future<String> register(String email, String password,
+      {String? name, Map<String, dynamic>? data}) async {
     // Check if user already exists
     final existingUser = await userProvider.findByEmail(email);
     if (existingUser != null) {
       throw AuthenticationException('User already exists');
     }
 
-    final user = await userProvider.create(email, password, name: name, data: data);
+    final user =
+        await userProvider.create(email, password, name: name, data: data);
     return jwtManager.generateToken(user.toJson());
   }
 
@@ -144,7 +148,7 @@ class AuthenticationManager {
   Middleware requireAuth() {
     return (Context context, NextFunction next) async {
       final authHeader = context.request.authorization;
-      
+
       if (authHeader == null || !authHeader.startsWith('Bearer ')) {
         context.unauthorized('Authentication token required');
         return;
@@ -152,7 +156,7 @@ class AuthenticationManager {
 
       final token = authHeader.substring(7);
       final user = await validateToken(token);
-      
+
       if (user == null) {
         context.unauthorized('Invalid or expired token');
         return;
@@ -166,7 +170,7 @@ class AuthenticationManager {
   Middleware requireRoles(List<String> requiredRoles) {
     return (Context context, NextFunction next) async {
       final user = context.local<User>('user');
-      
+
       if (user == null) {
         context.unauthorized('Authentication required');
         return;
@@ -185,7 +189,7 @@ class AuthenticationManager {
 class AuthenticationException implements Exception {
   final String message;
   AuthenticationException(this.message);
-  
+
   @override
   String toString() => 'AuthenticationException: $message';
 }

@@ -77,16 +77,17 @@ class FileHandler {
     return path.substring(0, lastSlash);
   }
 
-  static Future<List<String>> listDirectory(String path, {bool recursive = false}) async {
+  static Future<List<String>> listDirectory(String path,
+      {bool recursive = false}) async {
     final directory = Directory(path);
     final files = <String>[];
-    
+
     await for (final entity in directory.list(recursive: recursive)) {
       if (entity is File) {
         files.add(entity.path);
       }
     }
-    
+
     return files;
   }
 }

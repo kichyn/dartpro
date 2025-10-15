@@ -52,10 +52,22 @@ class InputSanitizer {
   static String sanitizeHtml(String input) {
     // Basic HTML sanitization - remove dangerous tags and attributes
     String sanitized = input
-        .replaceAll(RegExp(r'<script[^>]*>.*?</script>', caseSensitive: false, multiLine: true), '')
-        .replaceAll(RegExp(r'<iframe[^>]*>.*?</iframe>', caseSensitive: false, multiLine: true), '')
-        .replaceAll(RegExp(r'<object[^>]*>.*?</object>', caseSensitive: false, multiLine: true), '')
-        .replaceAll(RegExp(r'<embed[^>]*>.*?</embed>', caseSensitive: false, multiLine: true), '')
+        .replaceAll(
+            RegExp(r'<script[^>]*>.*?</script>',
+                caseSensitive: false, multiLine: true),
+            '')
+        .replaceAll(
+            RegExp(r'<iframe[^>]*>.*?</iframe>',
+                caseSensitive: false, multiLine: true),
+            '')
+        .replaceAll(
+            RegExp(r'<object[^>]*>.*?</object>',
+                caseSensitive: false, multiLine: true),
+            '')
+        .replaceAll(
+            RegExp(r'<embed[^>]*>.*?</embed>',
+                caseSensitive: false, multiLine: true),
+            '')
         .replaceAll(RegExp(r'on\w+\s*=\s*"[^"]*"', caseSensitive: false), '')
         .replaceAll(RegExp(r"on\w+\s*=\s*'[^']*'", caseSensitive: false), '')
         .replaceAll(RegExp(r'javascript:', caseSensitive: false), '');
@@ -78,7 +90,7 @@ class InputSanitizer {
 
   static Map<String, dynamic> sanitizeJson(Map<String, dynamic> data) {
     final sanitized = <String, dynamic>{};
-    
+
     for (final entry in data.entries) {
       if (entry.value is String) {
         sanitized[entry.key] = sanitizeHtml(entry.value);
@@ -90,7 +102,7 @@ class InputSanitizer {
         sanitized[entry.key] = entry.value;
       }
     }
-    
+
     return sanitized;
   }
 
@@ -113,8 +125,10 @@ class SecureRandom {
   static final Random _random = Random.secure();
 
   static String generateToken(int length) {
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-    return List.generate(length, (_) => chars[_random.nextInt(chars.length)]).join();
+    const chars =
+        'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    return List.generate(length, (_) => chars[_random.nextInt(chars.length)])
+        .join();
   }
 
   static String generateUUID() {
@@ -162,13 +176,13 @@ class PasswordHasher {
 
   static String _hashWithSalt(String password, String salt, int rounds) {
     String hash = password + salt;
-    
+
     for (int i = 0; i < (1 << rounds); i++) {
       final bytes = utf8.encode(hash);
       final digest = sha256.convert(bytes);
       hash = digest.toString();
     }
-    
+
     return '\$2b\$$rounds\$$salt\$$hash';
   }
 }

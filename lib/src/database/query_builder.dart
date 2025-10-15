@@ -118,12 +118,12 @@ class QueryBuilder {
     final originalSelect = List<String>.from(_select);
     _select.clear();
     _select.add('COUNT(*) as count');
-    
+
     final result = await first();
-    
+
     _select.clear();
     _select.addAll(originalSelect);
-    
+
     return result?['count'] ?? 0;
   }
 
@@ -136,67 +136,67 @@ class QueryBuilder {
     final columns = data.keys.join(', ');
     final placeholders = data.values.map((_) => '?').join(', ');
     final sql = 'INSERT INTO $_tableName ($columns) VALUES ($placeholders)';
-    
+
     return await _db.execute(sql, data.values.toList());
   }
 
   Future<int> update(Map<String, dynamic> data) async {
     if (data.isEmpty) return 0;
-    
+
     final setClause = data.keys.map((key) => '$key = ?').join(', ');
     final parameters = [...data.values, ..._parameters];
-    
+
     String sql = 'UPDATE $_tableName SET $setClause';
-    
+
     if (_where.isNotEmpty) {
       sql += ' WHERE ${_where.join(' AND ')}';
     }
-    
+
     return await _db.execute(sql, parameters);
   }
 
   Future<int> delete() async {
     String sql = 'DELETE FROM $_tableName';
-    
+
     if (_where.isNotEmpty) {
       sql += ' WHERE ${_where.join(' AND ')}';
     }
-    
+
     return await _db.execute(sql, _parameters);
   }
 
   String _buildSelectQuery() {
     final selectClause = _select.isEmpty ? '*' : _select.join(', ');
     String sql = 'SELECT $selectClause FROM $_tableName';
-    
+
     if (_joins.isNotEmpty) {
       sql += ' ${_joins.join(' ')}';
     }
-    
+
     if (_where.isNotEmpty) {
       sql += ' WHERE ${_where.join(' AND ')}';
     }
-    
+
     if (_groupBy.isNotEmpty) {
       sql += ' GROUP BY ${_groupBy.join(', ')}';
     }
-    
+
     if (_having != null) {
       sql += ' HAVING $_having';
     }
-    
+
     if (_orderBy.isNotEmpty) {
       sql += ' ORDER BY ${_orderBy.join(', ')}';
     }
-    
+
     if (_limitValue != null) {
       sql += ' LIMIT $_limitValue';
     }
-    
+
     if (_offsetValue != null) {
       sql += ' OFFSET $_offsetValue';
     }
-    
+
     return sql;
   }
 
@@ -204,12 +204,12 @@ class QueryBuilder {
   Future<PaginationResult> paginate(int page, int perPage) async {
     final totalCount = await count();
     final totalPages = (totalCount / perPage).ceil();
-    
+
     offset((page - 1) * perPage);
     limit(perPage);
-    
+
     final data = await get();
-    
+
     return PaginationResult(
       data: data,
       currentPage: page,

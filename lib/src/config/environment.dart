@@ -21,10 +21,10 @@ class EnvironmentManager {
   }
 
   static Environment _detectEnvironment() {
-    final envString = Platform.environment['DART_ENV'] ?? 
-                     Platform.environment['NODE_ENV'] ?? 
-                     'development';
-    
+    final envString = Platform.environment['DART_ENV'] ??
+        Platform.environment['NODE_ENV'] ??
+        'development';
+
     switch (envString.toLowerCase()) {
       case 'production':
       case 'prod':
@@ -56,7 +56,8 @@ class EnvironmentManager {
   static String require(String key) {
     final value = get(key);
     if (value == null || value.isEmpty) {
-      throw EnvironmentException('Required environment variable $key is not set');
+      throw EnvironmentException(
+          'Required environment variable $key is not set');
     }
     return value;
   }
@@ -97,7 +98,8 @@ class EnvironmentManager {
         }
       }
     } catch (e) {
-      throw EnvironmentException('Failed to load environment file $filePath: $e');
+      throw EnvironmentException(
+          'Failed to load environment file $filePath: $e');
     }
   }
 
@@ -110,15 +112,15 @@ class EnvironmentManager {
   }
 
   static Map<String, String> get all => Map.unmodifiable({
-    ...Platform.environment,
-    ..._variables,
-  });
+        ...Platform.environment,
+        ..._variables,
+      });
 }
 
 class EnvironmentException implements Exception {
   final String message;
   EnvironmentException(this.message);
-  
+
   @override
   String toString() => 'EnvironmentException: $message';
 }

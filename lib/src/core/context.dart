@@ -1,4 +1,3 @@
-
 import 'request.dart';
 import 'response.dart';
 import '../database/database.dart';
@@ -9,7 +8,7 @@ class Context {
   final AppResponse response;
   final Map<String, String> params = {};
   final Map<String, dynamic> locals = {};
-  
+
   DatabaseManager? database;
   CacheManager? cache;
 
@@ -60,15 +59,10 @@ class Context {
     if (message is Map<String, List<String>>) {
       response.json({'errors': message});
     } else if (message is String) {
-      response.json({
-        'error': 'Bad Request',
-        'message': message
-      });
+      response.json({'error': 'Bad Request', 'message': message});
     } else {
-      response.json({
-        'error': 'Bad Request',
-        'message': 'The request was malformed'
-      });
+      response.json(
+          {'error': 'Bad Request', 'message': 'The request was malformed'});
     }
   }
 
@@ -80,24 +74,20 @@ class Context {
   }
 
   void forbidden([String? message]) {
-    response.status(403).json({
-      'error': 'Forbidden',
-      'message': message ?? 'Access denied'
-    });
+    response
+        .status(403)
+        .json({'error': 'Forbidden', 'message': message ?? 'Access denied'});
   }
 
   void notFound([String? message]) {
-    response.status(404).json({
-      'error': 'Not Found',
-      'message': message ?? 'Resource not found'
-    });
+    response.status(404).json(
+        {'error': 'Not Found', 'message': message ?? 'Resource not found'});
   }
 
   void conflict([String? message]) {
-    response.status(409).json({
-      'error': 'Conflict',
-      'message': message ?? 'Resource conflict'
-    });
+    response
+        .status(409)
+        .json({'error': 'Conflict', 'message': message ?? 'Resource conflict'});
   }
 
   void internalServerError([String? message]) {

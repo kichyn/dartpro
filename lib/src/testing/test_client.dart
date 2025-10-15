@@ -14,7 +14,7 @@ class TestResponse {
   TestResponse(this.statusCode, this.headers, this.body);
 
   Map<String, dynamic> get json => jsonDecode(body);
-  
+
   bool get isOk => statusCode >= 200 && statusCode < 300;
   bool get isClientError => statusCode >= 400 && statusCode < 500;
   bool get isServerError => statusCode >= 500;
@@ -47,7 +47,10 @@ class TestRequest {
   }
 
   TestRequest form(Map<String, String> data) {
-    _body = data.entries.map((e) => '${Uri.encodeComponent(e.key)}=${Uri.encodeComponent(e.value)}').join('&');
+    _body = data.entries
+        .map((e) =>
+            '${Uri.encodeComponent(e.key)}=${Uri.encodeComponent(e.value)}')
+        .join('&');
     header('content-type', 'application/x-www-form-urlencoded');
     return this;
   }
@@ -63,9 +66,10 @@ class TestRequest {
     }
 
     // Create mock HTTP request
-    final uri = Uri.parse('http://localhost$path').replace(queryParameters: query.isNotEmpty ? query : null);
+    final uri = Uri.parse('http://localhost$path')
+        .replace(queryParameters: query.isNotEmpty ? query : null);
     final mockRequest = MockHttpRequest(method, uri, headers, _body);
-    
+
     // Process through application
     final mockResponse = MockHttpResponse();
     final appRequest = AppRequest.fromHttpRequest(mockRequest);
@@ -106,10 +110,10 @@ class TestClient {
 class MockHttpRequest implements HttpRequest {
   @override
   final String method;
-  
+
   @override
   final Uri uri;
-  
+
   final Map<String, String> _headers;
   final String? _body;
 
@@ -154,7 +158,7 @@ class MockHttpResponse implements HttpResponse {
 
   @override
   int get statusCode => _statusCode;
-  
+
   @override
   set statusCode(int value) => _statusCode = value;
 

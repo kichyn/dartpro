@@ -35,26 +35,27 @@ class CommonMiddleware {
   }) {
     return (Context context, NextFunction next) async {
       final origin = context.request.header('origin');
-      
-      if (origins.contains('*') || (origin != null && origins.contains(origin))) {
+
+      if (origins.contains('*') ||
+          (origin != null && origins.contains(origin))) {
         context.response.header('access-control-allow-origin', origin ?? '*');
       }
-      
+
       context.response.headers({
         'access-control-allow-methods': methods.join(', '),
         'access-control-allow-headers': allowedHeaders.join(', '),
       });
-      
+
       if (credentials) {
         context.response.header('access-control-allow-credentials', 'true');
       }
-      
+
       if (context.request.method == 'OPTIONS') {
         context.response.status(200);
         await context.response.send('');
         return;
       }
-      
+
       await next();
     };
   }
@@ -67,7 +68,7 @@ class CommonMiddleware {
           context.response.status(413).json({'error': 'Payload too large'});
           return;
         }
-        
+
         try {
           // Pre-parse JSON and store in context
           final jsonData = await context.request.json();
@@ -77,7 +78,7 @@ class CommonMiddleware {
           return;
         }
       }
-      
+
       await next();
     };
   }
@@ -87,16 +88,18 @@ class CommonMiddleware {
       final stopwatch = Stopwatch()..start();
       final method = context.request.method;
       final path = context.request.uri.path;
-      
+
       print('${DateTime.now()}: ${method} ${path}');
-      
+
       try {
         await next();
         stopwatch.stop();
-        print('${DateTime.now()}: ${method} ${path} - ${context.response.statusCode} (${stopwatch.elapsedMilliseconds}ms)');
+        print(
+            '${DateTime.now()}: ${method} ${path} - ${context.response.statusCode} (${stopwatch.elapsedMilliseconds}ms)');
       } catch (error) {
         stopwatch.stop();
-        print('${DateTime.now()}: ${method} ${path} - Error: ${error} (${stopwatch.elapsedMilliseconds}ms)');
+        print(
+            '${DateTime.now()}: ${method} ${path} - Error: ${error} (${stopwatch.elapsedMilliseconds}ms)');
         rethrow;
       }
     };
@@ -108,11 +111,11 @@ class CommonMiddleware {
         await next();
       } catch (error, stackTrace) {
         print('Unhandled error: $error\n$stackTrace');
-        
+
         if (context.response.statusCode == 200) {
           context.response.status(500);
         }
-        
+
         context.response.json({
           'error': 'Internal Server Error',
           'message': error.toString(),

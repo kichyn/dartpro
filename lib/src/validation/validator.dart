@@ -1,4 +1,3 @@
-
 class ValidationResult {
   final bool isValid;
   final Map<String, List<String>> errors;
@@ -60,13 +59,15 @@ class Validator {
 
       for (final rule in rules) {
         if (!rule.validator(value)) {
-          errors.putIfAbsent(fieldName, () => []).add(rule.getMessage(fieldName, value));
+          errors
+              .putIfAbsent(fieldName, () => [])
+              .add(rule.getMessage(fieldName, value));
         }
       }
     }
 
-    return errors.isEmpty 
-        ? ValidationResult.success() 
+    return errors.isEmpty
+        ? ValidationResult.success()
         : ValidationResult.failure(errors);
   }
 
@@ -74,19 +75,21 @@ class Validator {
     return ValidationRule(
       name: 'required',
       validator: (value) => value != null && value.toString().isNotEmpty,
-      messageBuilder: message != null 
-          ? (field, value) => message 
+      messageBuilder: message != null
+          ? (field, value) => message
           : (field, value) => 'The $field field is required',
     );
   }
 
   static ValidationRule email({String? message}) {
-    final emailRegex = RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$');
+    final emailRegex =
+        RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$');
     return ValidationRule(
       name: 'email',
-      validator: (value) => value == null || emailRegex.hasMatch(value.toString()),
-      messageBuilder: message != null 
-          ? (field, value) => message 
+      validator: (value) =>
+          value == null || emailRegex.hasMatch(value.toString()),
+      messageBuilder: message != null
+          ? (field, value) => message
           : (field, value) => 'The $field field must be a valid email address',
     );
   }
@@ -94,29 +97,34 @@ class Validator {
   static ValidationRule min(int minLength, {String? message}) {
     return ValidationRule(
       name: 'min',
-      validator: (value) => value == null || value.toString().length >= minLength,
-      messageBuilder: message != null 
-          ? (field, value) => message 
-          : (field, value) => 'The $field field must be at least $minLength characters',
+      validator: (value) =>
+          value == null || value.toString().length >= minLength,
+      messageBuilder: message != null
+          ? (field, value) => message
+          : (field, value) =>
+              'The $field field must be at least $minLength characters',
     );
   }
 
   static ValidationRule max(int maxLength, {String? message}) {
     return ValidationRule(
       name: 'max',
-      validator: (value) => value == null || value.toString().length <= maxLength,
-      messageBuilder: message != null 
-          ? (field, value) => message 
-          : (field, value) => 'The $field field must not exceed $maxLength characters',
+      validator: (value) =>
+          value == null || value.toString().length <= maxLength,
+      messageBuilder: message != null
+          ? (field, value) => message
+          : (field, value) =>
+              'The $field field must not exceed $maxLength characters',
     );
   }
 
   static ValidationRule numeric({String? message}) {
     return ValidationRule(
       name: 'numeric',
-      validator: (value) => value == null || double.tryParse(value.toString()) != null,
-      messageBuilder: message != null 
-          ? (field, value) => message 
+      validator: (value) =>
+          value == null || double.tryParse(value.toString()) != null,
+      messageBuilder: message != null
+          ? (field, value) => message
           : (field, value) => 'The $field field must be a number',
     );
   }
@@ -124,9 +132,10 @@ class Validator {
   static ValidationRule integer({String? message}) {
     return ValidationRule(
       name: 'integer',
-      validator: (value) => value == null || int.tryParse(value.toString()) != null,
-      messageBuilder: message != null 
-          ? (field, value) => message 
+      validator: (value) =>
+          value == null || int.tryParse(value.toString()) != null,
+      messageBuilder: message != null
+          ? (field, value) => message
           : (field, value) => 'The $field field must be an integer',
     );
   }
@@ -135,8 +144,8 @@ class Validator {
     return ValidationRule(
       name: 'pattern',
       validator: (value) => value == null || regex.hasMatch(value.toString()),
-      messageBuilder: message != null 
-          ? (field, value) => message 
+      messageBuilder: message != null
+          ? (field, value) => message
           : (field, value) => 'The $field field format is invalid',
     );
   }
@@ -145,41 +154,48 @@ class Validator {
     return ValidationRule(
       name: 'oneOf',
       validator: (value) => value == null || allowedValues.contains(value),
-      messageBuilder: message != null 
-          ? (field, value) => message 
-          : (field, value) => 'The $field field must be one of: ${allowedValues.join(', ')}',
+      messageBuilder: message != null
+          ? (field, value) => message
+          : (field, value) =>
+              'The $field field must be one of: ${allowedValues.join(', ')}',
     );
   }
 
-  static ValidationRule custom(bool Function(dynamic) validator, {String? message}) {
+  static ValidationRule custom(bool Function(dynamic) validator,
+      {String? message}) {
     return ValidationRule(
       name: 'custom',
       validator: validator,
-      messageBuilder: message != null 
-          ? (field, value) => message 
+      messageBuilder: message != null
+          ? (field, value) => message
           : (field, value) => 'The $field field is invalid',
     );
   }
 
   static ValidationRule password({String? message}) {
     // At least 8 characters, one uppercase, one lowercase, one digit
-    final passwordRegex = RegExp(r'^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z\d@$!%*?&]{8,}$');
+    final passwordRegex =
+        RegExp(r'^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z\d@$!%*?&]{8,}$');
     return ValidationRule(
       name: 'password',
-      validator: (value) => value == null || passwordRegex.hasMatch(value.toString()),
-      messageBuilder: message != null 
-          ? (field, value) => message 
-          : (field, value) => 'The $field field must be at least 8 characters with uppercase, lowercase, and number',
+      validator: (value) =>
+          value == null || passwordRegex.hasMatch(value.toString()),
+      messageBuilder: message != null
+          ? (field, value) => message
+          : (field, value) =>
+              'The $field field must be at least 8 characters with uppercase, lowercase, and number',
     );
   }
 
   static ValidationRule url({String? message}) {
-    final urlRegex = RegExp(r'^https?:\/\/(www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_\+.~#?&//=]*)$');
+    final urlRegex = RegExp(
+        r'^https?:\/\/(www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_\+.~#?&//=]*)$');
     return ValidationRule(
       name: 'url',
-      validator: (value) => value == null || urlRegex.hasMatch(value.toString()),
-      messageBuilder: message != null 
-          ? (field, value) => message 
+      validator: (value) =>
+          value == null || urlRegex.hasMatch(value.toString()),
+      messageBuilder: message != null
+          ? (field, value) => message
           : (field, value) => 'The $field field must be a valid URL',
     );
   }
@@ -187,9 +203,10 @@ class Validator {
   static ValidationRule date({String? message}) {
     return ValidationRule(
       name: 'date',
-      validator: (value) => value == null || DateTime.tryParse(value.toString()) != null,
-      messageBuilder: message != null 
-          ? (field, value) => message 
+      validator: (value) =>
+          value == null || DateTime.tryParse(value.toString()) != null,
+      messageBuilder: message != null
+          ? (field, value) => message
           : (field, value) => 'The $field field must be a valid date',
     );
   }
@@ -203,8 +220,8 @@ class Validator {
         final str = value.toString().toLowerCase();
         return str == 'true' || str == 'false' || str == '1' || str == '0';
       },
-      messageBuilder: message != null 
-          ? (field, value) => message 
+      messageBuilder: message != null
+          ? (field, value) => message
           : (field, value) => 'The $field field must be true or false',
     );
   }

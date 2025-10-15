@@ -51,7 +51,7 @@ class AuthorizationManager {
   Middleware requirePermission(Permission permission) {
     return (Context context, NextFunction next) async {
       final user = context.local<User>('user');
-      
+
       if (user == null) {
         context.unauthorized('Authentication required');
         return;

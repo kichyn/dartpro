@@ -28,10 +28,10 @@ class CSRFProtection {
     final random = Random.secure();
     final salt = List<int>.generate(16, (_) => random.nextInt(256));
     final timestamp = DateTime.now().millisecondsSinceEpoch;
-    
+
     final data = '${base64.encode(salt)}:$timestamp';
     final signature = _sign(data);
-    
+
     return '${base64.encode(utf8.encode(data))}.$signature';
   }
 
@@ -42,7 +42,7 @@ class CSRFProtection {
 
       final data = utf8.decode(base64.decode(parts[0]));
       final signature = parts[1];
-      
+
       // Verify signature
       if (_sign(data) != signature) return false;
 
@@ -52,7 +52,7 @@ class CSRFProtection {
 
       final timestamp = int.parse(dataParts[1]);
       final tokenAge = DateTime.now().millisecondsSinceEpoch - timestamp;
-      
+
       // Token expires after 1 hour
       return tokenAge < 3600000;
     } catch (e) {
@@ -71,7 +71,7 @@ class CSRFProtection {
   Middleware middleware() {
     return (Context context, NextFunction next) async {
       final method = context.request.method;
-      
+
       // Skip CSRF check for safe methods
       if (safeMethods.contains(method)) {
         return await next();
@@ -79,7 +79,7 @@ class CSRFProtection {
 
       // Get token from header or form data
       String? token = context.request.header(tokenHeader);
-      
+
       if (token == null && context.request.isFormData) {
         try {
           final formData = await context.request.formData();

@@ -53,16 +53,18 @@ class Application {
     final stopwatch = Stopwatch()..start();
     final method = ctx.request.method;
     final path = ctx.request.uri.path;
-    
+
     _logger.info('${method} ${path} - Started');
-    
+
     try {
       await next();
       stopwatch.stop();
-      _logger.info('${method} ${path} - ${ctx.response.statusCode} (${stopwatch.elapsedMilliseconds}ms)');
+      _logger.info(
+          '${method} ${path} - ${ctx.response.statusCode} (${stopwatch.elapsedMilliseconds}ms)');
     } catch (error) {
       stopwatch.stop();
-      _logger.error('${method} ${path} - Error: ${error} (${stopwatch.elapsedMilliseconds}ms)');
+      _logger.error(
+          '${method} ${path} - Error: ${error} (${stopwatch.elapsedMilliseconds}ms)');
       rethrow;
     }
   }
@@ -71,23 +73,28 @@ class Application {
     _middlewares.add(middleware);
   }
 
-  void get(String path, Handler handler, [List<Middleware> middlewares = const []]) {
+  void get(String path, Handler handler,
+      [List<Middleware> middlewares = const []]) {
     _router.get(path, handler, middlewares);
   }
 
-  void post(String path, Handler handler, [List<Middleware> middlewares = const []]) {
+  void post(String path, Handler handler,
+      [List<Middleware> middlewares = const []]) {
     _router.post(path, handler, middlewares);
   }
 
-  void put(String path, Handler handler, [List<Middleware> middlewares = const []]) {
+  void put(String path, Handler handler,
+      [List<Middleware> middlewares = const []]) {
     _router.put(path, handler, middlewares);
   }
 
-  void delete(String path, Handler handler, [List<Middleware> middlewares = const []]) {
+  void delete(String path, Handler handler,
+      [List<Middleware> middlewares = const []]) {
     _router.delete(path, handler, middlewares);
   }
 
-  void patch(String path, Handler handler, [List<Middleware> middlewares = const []]) {
+  void patch(String path, Handler handler,
+      [List<Middleware> middlewares = const []]) {
     _router.patch(path, handler, middlewares);
   }
 
@@ -106,14 +113,14 @@ class Application {
 
   Future<void> listen(int port, {String host = 'localhost'}) async {
     await _config.load();
-    
+
     if (_database != null) {
       await _database!.connect();
     }
 
     _server = await HttpServer.bind(host, port);
     _logger.info('Server listening on http://${host}:${port}');
-    
+
     await for (HttpRequest request in _server!) {
       _handleRequest(request);
     }
@@ -135,7 +142,7 @@ class Application {
       if (_database != null) {
         context.database = _database!;
       }
-      
+
       // Add cache to context
       context.cache = _cache;
 
@@ -145,7 +152,8 @@ class Application {
       final contentType = request.response.headers.value('content-type');
       if (contentType == null || !contentType.startsWith('application/json')) {
         request.response.statusCode = 500;
-        request.response.write(_isProduction ? 'Internal Server Error' : error.toString());
+        request.response
+            .write(_isProduction ? 'Internal Server Error' : error.toString());
       }
       await request.response.close();
     }
@@ -170,11 +178,11 @@ class Application {
       await _server!.close();
       _logger.info('Server closed');
     }
-    
+
     if (_database != null) {
       await _database!.close();
     }
-    
+
     await _webSocketManager.close();
   }
 }

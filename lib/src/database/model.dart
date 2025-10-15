@@ -5,9 +5,9 @@ abstract class Model {
   Map<String, dynamic> get attributes;
   String get tableName;
   String get primaryKey => 'id';
-  
+
   dynamic get id => attributes[primaryKey];
-  
+
   bool get exists => id != null;
 
   Map<String, dynamic> toJson() => Map<String, dynamic>.from(attributes);
@@ -24,7 +24,7 @@ abstract class Model {
     if (!exists) {
       throw StateError('Cannot delete model that doesn\'t exist');
     }
-    
+
     await db.table(tableName).where(primaryKey, id).delete();
   }
 
@@ -32,7 +32,7 @@ abstract class Model {
     final data = Map<String, dynamic>.from(attributes);
     data['created_at'] = DateTime.now().toUtc().toIso8601String();
     data['updated_at'] = DateTime.now().toUtc().toIso8601String();
-    
+
     await db.table(tableName).insert(data);
   }
 
@@ -40,13 +40,13 @@ abstract class Model {
     final data = Map<String, dynamic>.from(attributes);
     data['updated_at'] = DateTime.now().toUtc().toIso8601String();
     data.remove(primaryKey); // Don't update the primary key
-    
+
     await db.table(tableName).where(primaryKey, id).update(data);
   }
 
   static Future<T?> find<T extends Model>(
-    DatabaseManager db, 
-    String tableName, 
+    DatabaseManager db,
+    String tableName,
     dynamic id,
     T Function(Map<String, dynamic>) fromJson,
   ) async {
@@ -92,10 +92,8 @@ class User extends Model {
   }
 
   static Future<List<User>> findByRole(DatabaseManager db, String role) async {
-    final results = await db.query(
-      'SELECT * FROM users WHERE ? = ANY(roles)',
-      [role]
-    );
+    final results =
+        await db.query('SELECT * FROM users WHERE ? = ANY(roles)', [role]);
     return results.map(User.fromJson).toList();
   }
 }
@@ -115,8 +113,9 @@ class Post extends Model {
   String? get content => attributes['content'];
   String get authorId => attributes['author_id'];
   String get status => attributes['status'] ?? 'draft';
-  DateTime? get publishedAt => 
-    attributes['published_at'] != null ? DateTime.parse(attributes['published_at']) : null;
+  DateTime? get publishedAt => attributes['published_at'] != null
+      ? DateTime.parse(attributes['published_at'])
+      : null;
 
   bool get isPublished => status == 'published';
   bool get isDraft => status == 'draft';
@@ -126,15 +125,18 @@ class Post extends Model {
   }
 
   static Future<List<Post>> published(DatabaseManager db) async {
-    final results = await db.table('posts')
+    final results = await db
+        .table('posts')
         .where('status', 'published')
         .orderBy('published_at', 'DESC')
         .get();
     return results.map(Post.fromJson).toList();
   }
 
-  static Future<List<Post>> byAuthor(DatabaseManager db, String authorId) async {
-    final results = await db.table('posts')
+  static Future<List<Post>> byAuthor(
+      DatabaseManager db, String authorId) async {
+    final results = await db
+        .table('posts')
         .where('author_id', authorId)
         .orderBy('created_at', 'DESC')
         .get();

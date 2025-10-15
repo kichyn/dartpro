@@ -20,23 +20,23 @@ class Route {
 
   void _compilePattern() {
     _paramNames = [];
-    
+
     // Convert route pattern to regex
     String pattern = path;
-    
+
     // Handle parameters like :id, :userId
     final paramRegex = RegExp(r':([a-zA-Z_][a-zA-Z0-9_]*)');
     pattern = pattern.replaceAllMapped(paramRegex, (match) {
       _paramNames.add(match.group(1)!);
       return r'([^/]+)';
     });
-    
+
     // Handle wildcards
     pattern = pattern.replaceAll('*', r'(.*)');
-    
+
     // Exact match
     pattern = '^$pattern\$';
-    
+
     final regex = RegExp(pattern);
     _pattern = (String testPath) => regex.hasMatch(testPath);
   }
@@ -44,20 +44,21 @@ class Route {
   Map<String, String>? extractParams(String path) {
     final regex = RegExp(_getRegexPattern());
     final match = regex.firstMatch(path);
-    
+
     if (match == null) return null;
-    
+
     final params = <String, String>{};
     for (int i = 0; i < _paramNames.length; i++) {
       params[_paramNames[i]] = Uri.decodeComponent(match.group(i + 1)!);
     }
-    
+
     return params;
   }
 
   String _getRegexPattern() {
     String pattern = path;
-    pattern = pattern.replaceAllMapped(RegExp(r':([a-zA-Z_][a-zA-Z0-9_]*)'), (match) => r'([^/]+)');
+    pattern = pattern.replaceAllMapped(
+        RegExp(r':([a-zA-Z_][a-zA-Z0-9_]*)'), (match) => r'([^/]+)');
     pattern = pattern.replaceAll('*', r'(.*)');
     return '^$pattern\$';
   }
@@ -70,36 +71,52 @@ class Route {
 class Router {
   final List<Route> _routes = [];
 
-  void get(String path, Handler handler, [List<Middleware> middlewares = const []]) {
+  void get(String path, Handler handler,
+      [List<Middleware> middlewares = const []]) {
     _routes.add(Route('GET', path, handler, middlewares));
   }
 
-  void post(String path, Handler handler, [List<Middleware> middlewares = const []]) {
+  void post(String path, Handler handler,
+      [List<Middleware> middlewares = const []]) {
     _routes.add(Route('POST', path, handler, middlewares));
   }
 
-  void put(String path, Handler handler, [List<Middleware> middlewares = const []]) {
+  void put(String path, Handler handler,
+      [List<Middleware> middlewares = const []]) {
     _routes.add(Route('PUT', path, handler, middlewares));
   }
 
-  void delete(String path, Handler handler, [List<Middleware> middlewares = const []]) {
+  void delete(String path, Handler handler,
+      [List<Middleware> middlewares = const []]) {
     _routes.add(Route('DELETE', path, handler, middlewares));
   }
 
-  void patch(String path, Handler handler, [List<Middleware> middlewares = const []]) {
+  void patch(String path, Handler handler,
+      [List<Middleware> middlewares = const []]) {
     _routes.add(Route('PATCH', path, handler, middlewares));
   }
 
-  void head(String path, Handler handler, [List<Middleware> middlewares = const []]) {
+  void head(String path, Handler handler,
+      [List<Middleware> middlewares = const []]) {
     _routes.add(Route('HEAD', path, handler, middlewares));
   }
 
-  void options(String path, Handler handler, [List<Middleware> middlewares = const []]) {
+  void options(String path, Handler handler,
+      [List<Middleware> middlewares = const []]) {
     _routes.add(Route('OPTIONS', path, handler, middlewares));
   }
 
-  void all(String path, Handler handler, [List<Middleware> middlewares = const []]) {
-    final methods = ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'HEAD', 'OPTIONS'];
+  void all(String path, Handler handler,
+      [List<Middleware> middlewares = const []]) {
+    final methods = [
+      'GET',
+      'POST',
+      'PUT',
+      'DELETE',
+      'PATCH',
+      'HEAD',
+      'OPTIONS'
+    ];
     for (final method in methods) {
       _routes.add(Route(method, path, handler, middlewares));
     }
@@ -138,7 +155,8 @@ class Router {
         }
 
         // Execute route-specific middlewares
-        await _executeRouteMiddlewares(context, route.middlewares, 0, route.handler);
+        await _executeRouteMiddlewares(
+            context, route.middlewares, 0, route.handler);
         return true;
       }
     }
@@ -146,26 +164,27 @@ class Router {
     return false;
   }
 
-  Future<void> _executeRouteMiddlewares(
-    Context context, 
-    List<Middleware> middlewares, 
-    int index, 
-    Handler finalHandler
-  ) async {
+  Future<void> _executeRouteMiddlewares(Context context,
+      List<Middleware> middlewares, int index, Handler finalHandler) async {
     if (index >= middlewares.length) {
       await finalHandler(context);
       return;
     }
 
     final middleware = middlewares[index];
-    await middleware(context, () => _executeRouteMiddlewares(context, middlewares, index + 1, finalHandler));
+    await middleware(
+        context,
+        () => _executeRouteMiddlewares(
+            context, middlewares, index + 1, finalHandler));
   }
 
   List<Map<String, dynamic>> getRoutes() {
-    return _routes.map((route) => {
-      'method': route.method,
-      'path': route.path,
-      'params': route._paramNames,
-    }).toList();
+    return _routes
+        .map((route) => {
+              'method': route.method,
+              'path': route.path,
+              'params': route._paramNames,
+            })
+        .toList();
   }
 }

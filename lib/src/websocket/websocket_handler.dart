@@ -12,7 +12,7 @@ class WebSocketConnection {
   final WebSocket _webSocket;
   final String id;
   final Map<String, dynamic> metadata = {};
-  
+
   WebSocketConnection(this._webSocket, this.id);
 
   void send(dynamic message) {
@@ -42,7 +42,7 @@ class WebSocketConnection {
   }
 
   bool get isOpen => _webSocket.readyState == WebSocket.open;
-  
+
   Stream get stream => _webSocket;
 }
 
@@ -63,7 +63,7 @@ class Room {
 
   void broadcast(dynamic message, {String? exceptConnectionId}) {
     final messageStr = message is String ? message : jsonEncode(message);
-    
+
     for (final connection in _connections.values) {
       if (connection.id != exceptConnectionId && connection.isOpen) {
         connection.send(messageStr);
@@ -92,10 +92,11 @@ class BaseWebSocketHandler extends WebSocketHandler {
   }
 
   @override
-  Future<void> onMessage(WebSocketConnection connection, dynamic message) async {
+  Future<void> onMessage(
+      WebSocketConnection connection, dynamic message) async {
     try {
       final data = message is String ? jsonDecode(message) : message;
-      
+
       if (data is Map<String, dynamic>) {
         await handleMessage(connection, data);
       }
@@ -110,16 +111,17 @@ class BaseWebSocketHandler extends WebSocketHandler {
     for (final room in _rooms.values) {
       room.removeConnection(connection.id);
     }
-    
+
     // Clean up empty rooms
     _rooms.removeWhere((name, room) => room.isEmpty);
-    
+
     print('WebSocket disconnected: ${connection.id}');
   }
 
-  Future<void> handleMessage(WebSocketConnection connection, Map<String, dynamic> data) async {
+  Future<void> handleMessage(
+      WebSocketConnection connection, Map<String, dynamic> data) async {
     final type = data['type'] as String?;
-    
+
     switch (type) {
       case 'join_room':
         final roomName = data['room'] as String?;
@@ -145,14 +147,15 @@ class BaseWebSocketHandler extends WebSocketHandler {
     }
   }
 
-  Future<void> onCustomMessage(WebSocketConnection connection, Map<String, dynamic> data) async {
+  Future<void> onCustomMessage(
+      WebSocketConnection connection, Map<String, dynamic> data) async {
     // Override in subclasses for custom message handling
   }
 
   void joinRoom(WebSocketConnection connection, String roomName) {
     final room = _rooms.putIfAbsent(roomName, () => Room(roomName));
     room.addConnection(connection);
-    
+
     connection.sendJson({
       'type': 'room_joined',
       'room': roomName,
@@ -163,11 +166,11 @@ class BaseWebSocketHandler extends WebSocketHandler {
     final room = _rooms[roomName];
     if (room != null) {
       room.removeConnection(connection.id);
-      
+
       if (room.isEmpty) {
         _rooms.remove(roomName);
       }
-      
+
       connection.sendJson({
         'type': 'room_left',
         'room': roomName,
@@ -175,7 +178,8 @@ class BaseWebSocketHandler extends WebSocketHandler {
     }
   }
 
-  void broadcastToRoom(String roomName, dynamic message, {String? exceptConnectionId}) {
+  void broadcastToRoom(String roomName, dynamic message,
+      {String? exceptConnectionId}) {
     final room = _rooms[roomName];
     if (room != null) {
       room.broadcast(message, exceptConnectionId: exceptConnectionId);

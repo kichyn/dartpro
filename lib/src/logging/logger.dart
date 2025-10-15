@@ -49,13 +49,14 @@ class ConsoleOutput implements LogOutput {
     final color = _getColorForLevel(entry.level);
     final reset = '\x1B[0m';
     final timestamp = entry.timestamp.toString().substring(0, 19);
-    
-    print('$color[$timestamp] ${entry.level.name.toUpperCase()}: ${entry.message}$reset');
-    
+
+    print(
+        '$color[$timestamp] ${entry.level.name.toUpperCase()}: ${entry.message}$reset');
+
     if (entry.context != null && entry.context!.isNotEmpty) {
       print('$color  Context: ${jsonEncode(entry.context)}$reset');
     }
-    
+
     if (entry.stackTrace != null) {
       print('$color  Stack: ${entry.stackTrace}$reset');
     }
@@ -138,11 +139,13 @@ class Logger {
     _log(LogLevel.warn, message, context: context);
   }
 
-  void error(String message, {Map<String, dynamic>? context, String? stackTrace}) {
+  void error(String message,
+      {Map<String, dynamic>? context, String? stackTrace}) {
     _log(LogLevel.error, message, context: context, stackTrace: stackTrace);
   }
 
-  void fatal(String message, {Map<String, dynamic>? context, String? stackTrace}) {
+  void fatal(String message,
+      {Map<String, dynamic>? context, String? stackTrace}) {
     _log(LogLevel.fatal, message, context: context, stackTrace: stackTrace);
   }
 

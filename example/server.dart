@@ -48,8 +48,10 @@ void main() async {
   app.setDatabase(db);
 
   // Authentication setup
-  final jwtManager = JWTManager(secretKey: Platform.environment['JWT_SECRET'] ?? 'your-secret-key');
-  final userProvider = InMemoryUserProvider(); // Replace with your user provider
+  final jwtManager = JWTManager(
+      secretKey: Platform.environment['JWT_SECRET'] ?? 'your-secret-key');
+  final userProvider =
+      InMemoryUserProvider(); // Replace with your user provider
   final auth = AuthenticationManager(
     userProvider: userProvider,
     jwtManager: jwtManager,
@@ -93,7 +95,7 @@ void main() async {
   app.post('/auth/login', (ctx) async {
     final body = await ctx.json();
     final token = await auth.authenticate(body['email'], body['password']);
-    
+
     if (token != null) {
       ctx.ok({'token': token});
     } else {
@@ -115,8 +117,7 @@ void main() async {
   app.get('/users', (ctx) async {
     final users = await ctx.database!
         .table('users')
-        .select(['id', 'email', 'name'])
-        .get();
+        .select(['id', 'email', 'name']).get();
     ctx.ok(users);
   }, [auth.requireAuth()]);
 
@@ -137,7 +138,8 @@ class ChatWebSocketHandler extends BaseWebSocketHandler {
   }
 
   @override
-  Future<void> onCustomMessage(WebSocketConnection connection, Map<String, dynamic> data) async {
+  Future<void> onCustomMessage(
+      WebSocketConnection connection, Map<String, dynamic> data) async {
     if (data['type'] == 'chat_message') {
       broadcastToRoom('general', {
         'type': 'message',
@@ -165,17 +167,18 @@ class InMemoryUserProvider implements UserProvider {
   }
 
   @override
-  Future<User> create(String email, String password, {String? name, Map<String, dynamic>? data}) async {
+  Future<User> create(String email, String password,
+      {String? name, Map<String, dynamic>? data}) async {
     final user = User(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
       email: email,
       name: name,
       data: data ?? {},
     );
-    
+
     _users[user.id] = user;
     _passwords[email] = PasswordHasher.hashPassword(password);
-    
+
     return user;
   }
 

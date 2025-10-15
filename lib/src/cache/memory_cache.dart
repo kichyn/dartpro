@@ -21,23 +21,23 @@ class MemoryCache implements CacheManager {
   @override
   Future<T?> get<T>(String key) async {
     final entry = _cache[key];
-    
+
     if (entry == null) return null;
-    
+
     if (entry.isExpired) {
       _cache.remove(key);
       return null;
     }
-    
+
     return entry.value as T?;
   }
 
   @override
   Future<void> set<T>(String key, T value, {Duration? duration}) async {
-    final expiresAt = duration != null 
+    final expiresAt = duration != null
         ? DateTime.now().add(duration)
         : DateTime.now().add(const Duration(hours: 1)); // Default 1 hour
-    
+
     _cache[key] = MemoryCacheEntry(value, expiresAt);
   }
 
@@ -55,12 +55,12 @@ class MemoryCache implements CacheManager {
   Future<bool> exists(String key) async {
     final entry = _cache[key];
     if (entry == null) return false;
-    
+
     if (entry.isExpired) {
       _cache.remove(key);
       return false;
     }
-    
+
     return true;
   }
 
@@ -72,7 +72,7 @@ class MemoryCache implements CacheManager {
     });
 
     if (pattern == null) return allKeys.toList();
-    
+
     final regex = RegExp(pattern.replaceAll('*', '.*'));
     return allKeys.where((key) => regex.hasMatch(key)).toList();
   }
@@ -88,9 +88,10 @@ class MemoryCache implements CacheManager {
   }
 
   int get size => _cache.length;
-  
+
   Map<String, dynamic> get stats => {
-    'size': size,
-    'expired_entries': _cache.values.where((entry) => entry.isExpired).length,
-  };
+        'size': size,
+        'expired_entries':
+            _cache.values.where((entry) => entry.isExpired).length,
+      };
 }

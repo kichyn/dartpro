@@ -11,8 +11,19 @@ class CORSHandler {
 
   CORSHandler({
     this.allowedOrigins = const ['*'],
-    this.allowedMethods = const ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
-    this.allowedHeaders = const ['Content-Type', 'Authorization', 'X-Requested-With'],
+    this.allowedMethods = const [
+      'GET',
+      'POST',
+      'PUT',
+      'DELETE',
+      'PATCH',
+      'OPTIONS'
+    ],
+    this.allowedHeaders = const [
+      'Content-Type',
+      'Authorization',
+      'X-Requested-With'
+    ],
     this.exposedHeaders = const [],
     this.allowCredentials = false,
     this.maxAge = const Duration(hours: 24),
@@ -38,7 +49,8 @@ class CORSHandler {
       });
 
       if (exposedHeaders.isNotEmpty) {
-        context.response.header('access-control-expose-headers', exposedHeaders.join(', '));
+        context.response
+            .header('access-control-expose-headers', exposedHeaders.join(', '));
       }
 
       if (allowCredentials) {
@@ -58,10 +70,10 @@ class CORSHandler {
 
   bool _isOriginAllowed(String origin) {
     if (allowedOrigins.contains('*')) return true;
-    
+
     for (final allowedOrigin in allowedOrigins) {
       if (allowedOrigin == origin) return true;
-      
+
       // Support wildcard subdomains like *.example.com
       if (allowedOrigin.startsWith('*.')) {
         final domain = allowedOrigin.substring(2);
@@ -70,7 +82,7 @@ class CORSHandler {
         }
       }
     }
-    
+
     return false;
   }
 }

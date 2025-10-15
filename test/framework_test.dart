@@ -17,7 +17,7 @@ void main() {
       });
 
       final response = await client.get('/test').send(app);
-      
+
       expect(response.isOk, isTrue);
       expect(response.json['message'], equals('Hello World'));
     });
@@ -28,10 +28,9 @@ void main() {
         ctx.created({'id': 1, 'name': data['name']});
       });
 
-      final response = await client.post('/users')
-          .json({'name': 'John Doe'})
-          .send(app);
-      
+      final response =
+          await client.post('/users').json({'name': 'John Doe'}).send(app);
+
       expect(response.statusCode, equals(201));
       expect(response.json['name'], equals('John Doe'));
     });
@@ -43,7 +42,7 @@ void main() {
       });
 
       final response = await client.get('/users/123').send(app);
-      
+
       expect(response.isOk, isTrue);
       expect(response.json['user_id'], equals('123'));
     });
@@ -64,17 +63,16 @@ void main() {
       });
 
       // Test invalid data
-      final invalidResponse = await client.post('/validate')
-          .json({'email': 'invalid'})
-          .send(app);
-      
+      final invalidResponse =
+          await client.post('/validate').json({'email': 'invalid'}).send(app);
+
       expect(invalidResponse.statusCode, equals(400));
 
       // Test valid data
-      final validResponse = await client.post('/validate')
-          .json({'email': 'test@example.com', 'age': 25})
-          .send(app);
-      
+      final validResponse = await client
+          .post('/validate')
+          .json({'email': 'test@example.com', 'age': 25}).send(app);
+
       expect(validResponse.isOk, isTrue);
       expect(validResponse.json['valid'], isTrue);
     });
@@ -86,7 +84,8 @@ void main() {
       // For now, just test the query builder structure
       expect(() {
         final db = MockDatabase();
-        final query = db.table('users')
+        final query = db
+            .table('users')
             .where('email', 'test@example.com')
             .where('active', true)
             .orderBy('created_at', 'DESC')
@@ -99,12 +98,12 @@ void main() {
   group('Security Tests', () {
     test('should generate and verify JWT tokens', () {
       final jwtManager = JWTManager(secretKey: 'test-secret');
-      
+
       final payload = {'user_id': '123', 'email': 'test@example.com'};
       final token = jwtManager.generateToken(payload);
-      
+
       expect(token, isA<String>());
-      
+
       final verified = jwtManager.verifyToken(token);
       expect(verified, isNotNull);
       expect(verified!['user_id'], equals('123'));
@@ -126,8 +125,7 @@ void main() {
 
   group('Validation Tests', () {
     test('should validate required fields', () {
-      final validator = Validator()
-        ..field('name', [Validator.required()]);
+      final validator = Validator()..field('name', [Validator.required()]);
 
       final valid = validator.validate({'name': 'John'});
       expect(valid.isValid, isTrue);
@@ -137,8 +135,7 @@ void main() {
     });
 
     test('should validate email format', () {
-      final validator = Validator()
-        ..field('email', [Validator.email()]);
+      final validator = Validator()..field('email', [Validator.email()]);
 
       final valid = validator.validate({'email': 'test@example.com'});
       expect(valid.isValid, isTrue);
@@ -148,8 +145,7 @@ void main() {
     });
 
     test('should validate password strength', () {
-      final validator = Validator()
-        ..field('password', [Validator.password()]);
+      final validator = Validator()..field('password', [Validator.password()]);
 
       final valid = validator.validate({'password': 'StrongPass123'});
       expect(valid.isValid, isTrue);
@@ -169,12 +165,14 @@ class MockDatabase implements DatabaseManager {
   Future<void> close() async {}
 
   @override
-  Future<List<Map<String, dynamic>>> query(String sql, [List<dynamic>? parameters]) async {
+  Future<List<Map<String, dynamic>>> query(String sql,
+      [List<dynamic>? parameters]) async {
     return [];
   }
 
   @override
-  Future<Map<String, dynamic>?> queryOne(String sql, [List<dynamic>? parameters]) async {
+  Future<Map<String, dynamic>?> queryOne(String sql,
+      [List<dynamic>? parameters]) async {
     return null;
   }
 

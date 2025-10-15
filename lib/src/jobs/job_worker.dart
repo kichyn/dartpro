@@ -20,16 +20,16 @@ class JobWorker {
 
   void start({Duration pollInterval = const Duration(seconds: 1)}) {
     if (_isRunning) return;
-    
+
     _isRunning = true;
     logger.info('Job worker started');
-    
+
     _pollTimer = Timer.periodic(pollInterval, (_) => _processJobs());
   }
 
   void stop() {
     if (!_isRunning) return;
-    
+
     _isRunning = false;
     _pollTimer?.cancel();
     logger.info('Job worker stopped');
@@ -44,35 +44,39 @@ class JobWorker {
         await _executeJob(job);
       }
     } catch (e, stackTrace) {
-      logger.error('Error processing jobs: $e', stackTrace: stackTrace.toString());
+      logger.error('Error processing jobs: $e',
+          stackTrace: stackTrace.toString());
     }
   }
 
   Future<void> _executeJob(Job job) async {
     try {
       logger.info('Executing job: ${job.id} (${job.type})');
-      
+
       // Execute job in isolate for better isolation
       await _runJobInIsolate(job);
-      
+
       await queue.markCompleted(job.id);
       logger.info('Job completed: ${job.id}');
     } catch (e, stackTrace) {
-      logger.error('Job failed: ${job.id} - $e', stackTrace: stackTrace.toString());
-      
+      logger.error('Job failed: ${job.id} - $e',
+          stackTrace: stackTrace.toString());
+
       if (job.attempts < maxRetries) {
         await queue.retry(job.id, retryDelay);
-        logger.info('Job ${job.id} scheduled for retry (attempt ${job.attempts + 1})');
+        logger.info(
+            'Job ${job.id} scheduled for retry (attempt ${job.attempts + 1})');
       } else {
         await queue.markFailed(job.id, e.toString());
-        logger.error('Job ${job.id} failed permanently after ${job.attempts} attempts');
+        logger.error(
+            'Job ${job.id} failed permanently after ${job.attempts} attempts');
       }
     }
   }
 
   Future<void> _runJobInIsolate(Job job) async {
     final receivePort = ReceivePort();
-    
+
     try {
       await Isolate.spawn(_jobIsolateEntryPoint, {
         'sendPort': receivePort.sendPort,
@@ -80,7 +84,7 @@ class JobWorker {
       });
 
       final result = await receivePort.first;
-      
+
       if (result is Map && result['error'] != null) {
         throw Exception(result['error']);
       }
@@ -92,10 +96,10 @@ class JobWorker {
   static void _jobIsolateEntryPoint(Map<String, dynamic> message) {
     final sendPort = message['sendPort'] as SendPort;
     final jobData = message['job'] as Map<String, dynamic>;
-    
+
     try {
       final job = Job.fromJson(jobData);
-      
+
       // Here you would implement your job execution logic
       // For now, we'll just simulate work
       switch (job.type) {
@@ -108,7 +112,7 @@ class JobWorker {
         default:
           throw Exception('Unknown job type: ${job.type}');
       }
-      
+
       sendPort.send({'success': true});
     } catch (e) {
       sendPort.send({'error': e.toString()});

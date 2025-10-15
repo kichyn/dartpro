@@ -11,8 +11,10 @@ import 'migrations.dart';
 abstract class DatabaseManager {
   Future<void> connect();
   Future<void> close();
-  Future<List<Map<String, dynamic>>> query(String sql, [List<dynamic>? parameters]);
-  Future<Map<String, dynamic>?> queryOne(String sql, [List<dynamic>? parameters]);
+  Future<List<Map<String, dynamic>>> query(String sql,
+      [List<dynamic>? parameters]);
+  Future<Map<String, dynamic>?> queryOne(String sql,
+      [List<dynamic>? parameters]);
   Future<int> execute(String sql, [List<dynamic>? parameters]);
   Future<T> transaction<T>(Future<T> Function(DatabaseManager) action);
   QueryBuilder table(String tableName);
@@ -47,12 +49,14 @@ class MySQLManager implements DatabaseManager {
   }
 
   @override
-  Future<List<Map<String, dynamic>>> query(String sql, [List<dynamic>? parameters]) async {
+  Future<List<Map<String, dynamic>>> query(String sql,
+      [List<dynamic>? parameters]) async {
     throw UnimplementedError('MySQL support requires mysql1 package');
   }
 
   @override
-  Future<Map<String, dynamic>?> queryOne(String sql, [List<dynamic>? parameters]) async {
+  Future<Map<String, dynamic>?> queryOne(String sql,
+      [List<dynamic>? parameters]) async {
     throw UnimplementedError('MySQL support requires mysql1 package');
   }
 
@@ -89,12 +93,14 @@ class SQLiteManager implements DatabaseManager {
   }
 
   @override
-  Future<List<Map<String, dynamic>>> query(String sql, [List<dynamic>? parameters]) async {
+  Future<List<Map<String, dynamic>>> query(String sql,
+      [List<dynamic>? parameters]) async {
     throw UnimplementedError('SQLite support requires sqlite3 package');
   }
 
   @override
-  Future<Map<String, dynamic>?> queryOne(String sql, [List<dynamic>? parameters]) async {
+  Future<Map<String, dynamic>?> queryOne(String sql,
+      [List<dynamic>? parameters]) async {
     throw UnimplementedError('SQLite support requires sqlite3 package');
   }
 
@@ -141,12 +147,14 @@ class MongoDBManager implements DatabaseManager {
   }
 
   @override
-  Future<List<Map<String, dynamic>>> query(String sql, [List<dynamic>? parameters]) async {
+  Future<List<Map<String, dynamic>>> query(String sql,
+      [List<dynamic>? parameters]) async {
     throw UnimplementedError('MongoDB support requires mongo_dart package');
   }
 
   @override
-  Future<Map<String, dynamic>?> queryOne(String sql, [List<dynamic>? parameters]) async {
+  Future<Map<String, dynamic>?> queryOne(String sql,
+      [List<dynamic>? parameters]) async {
     throw UnimplementedError('MongoDB support requires mongo_dart package');
   }
 
@@ -206,13 +214,15 @@ class PostgreSQLManager implements DatabaseManager {
   }
 
   @override
-  Future<List<Map<String, dynamic>>> query(String sql, [List<dynamic>? parameters]) async {
+  Future<List<Map<String, dynamic>>> query(String sql,
+      [List<dynamic>? parameters]) async {
     final result = await _connection.execute(sql, parameters: parameters);
     return result.map((row) => row.toColumnMap()).toList();
   }
 
   @override
-  Future<Map<String, dynamic>?> queryOne(String sql, [List<dynamic>? parameters]) async {
+  Future<Map<String, dynamic>?> queryOne(String sql,
+      [List<dynamic>? parameters]) async {
     final results = await query(sql, parameters);
     return results.isNotEmpty ? results.first : null;
   }
@@ -253,18 +263,14 @@ class PostgreSQLManager implements DatabaseManager {
 
     for (final migration in migrations) {
       final existing = await queryOne(
-        'SELECT name FROM migrations WHERE name = ?',
-        [migration.name]
-      );
+          'SELECT name FROM migrations WHERE name = ?', [migration.name]);
 
       if (existing == null) {
         print('Running migration: ${migration.name}');
         await transaction((db) async {
           await migration.up(db);
           await execute(
-            'INSERT INTO migrations (name) VALUES (?)',
-            [migration.name]
-          );
+              'INSERT INTO migrations (name) VALUES (?)', [migration.name]);
         });
         print('Migration completed: ${migration.name}');
       }
@@ -416,5 +422,6 @@ class DatabaseException implements Exception {
   DatabaseException(this.message, [this.originalError]);
 
   @override
-  String toString() => 'DatabaseException: $message${originalError != null ? ' (${originalError})' : ''}';
+  String toString() =>
+      'DatabaseException: $message${originalError != null ? ' (${originalError})' : ''}';
 }

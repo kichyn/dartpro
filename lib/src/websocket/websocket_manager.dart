@@ -17,7 +17,7 @@ class WebSocketManager {
     try {
       final path = request.uri.path;
       final handler = _handlers[path];
-      
+
       if (handler == null) {
         request.response.statusCode = 404;
         request.response.write('WebSocket handler not found');
@@ -28,12 +28,12 @@ class WebSocketManager {
       final webSocket = await WebSocketTransformer.upgrade(request);
       final connectionId = SecureRandom.generateUUID();
       final connection = WebSocketConnection(webSocket, connectionId);
-      
+
       _connections[connectionId] = connection;
-      
+
       // Handle connection
       await handler.onConnect(connection);
-      
+
       // Listen for messages
       webSocket.listen(
         (message) async {
@@ -64,7 +64,7 @@ class WebSocketManager {
 
   void broadcast(dynamic message, {String? exceptConnectionId}) {
     final messageStr = message is String ? message : jsonEncode(message);
-    
+
     for (final connection in _connections.values) {
       if (connection.id != exceptConnectionId && connection.isOpen) {
         connection.send(messageStr);

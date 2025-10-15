@@ -110,7 +110,7 @@ class AppResponse {
 
     final stat = await file.stat();
     final mimeType = _getMimeType(file.path);
-    
+
     contentType(mimeType);
     header('content-length', stat.size.toString());
     header('last-modified', HttpDate.format(stat.modified));
@@ -121,7 +121,9 @@ class AppResponse {
     }
   }
 
-  AppResponse cookie(String name, String value, {
+  AppResponse cookie(
+    String name,
+    String value, {
     int? maxAge,
     DateTime? expires,
     String? domain,
@@ -141,7 +143,7 @@ class AppResponse {
       // Note: Dart's Cookie class doesn't have sameSite property
       // This would need to be handled manually in production
     }
-    
+
     _httpResponse.cookies.add(cookie);
     return this;
   }
@@ -151,7 +153,7 @@ class AppResponse {
     cookie.expires = DateTime.fromMillisecondsSinceEpoch(0);
     if (domain != null) cookie.domain = domain;
     if (path != null) cookie.path = path;
-    
+
     _httpResponse.cookies.add(cookie);
     return this;
   }
@@ -177,7 +179,7 @@ class AppResponse {
       'pdf': 'application/pdf',
       'txt': 'text/plain',
     };
-    
+
     return mimeTypes[extension] ?? 'application/octet-stream';
   }
 }

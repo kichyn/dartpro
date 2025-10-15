@@ -1,6 +1,4 @@
 import 'dart:async';
-import 'dart:isolate';
-import 'dart:convert';
 
 abstract class Job {
   String get id;

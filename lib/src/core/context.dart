@@ -1,4 +1,3 @@
-import 'dart:convert';
 
 import 'request.dart';
 import 'response.dart';

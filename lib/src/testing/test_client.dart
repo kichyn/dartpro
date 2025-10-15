@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 import '../core/application.dart';
 import '../core/request.dart';
 import '../core/response.dart';
@@ -72,15 +73,11 @@ class TestRequest {
     final context = Context(appRequest, appResponse);
 
     try {
-      // We need to access the private method through reflection or make it public
-      // For now, we'll simulate the middleware execution
-      final router = app.router; // Assuming we add a getter
-      final matched = await router.route(context);
-      if (!matched) {
-        context.response.status(404).json({'error': 'Not Found'});
-      }
+      // Execute middlewares and route
+      await app.executeMiddlewares(context, 0);
     } catch (e) {
       // Handle errors appropriately
+      context.response.status(500).json({'error': 'Internal Server Error'});
     }
 
     return TestResponse(
@@ -129,6 +126,14 @@ class MockHttpRequest implements HttpRequest {
     if (_body != null) {
       yield utf8.encode(_body!);
     }
+  }
+
+  @override
+  Future<T> fold<T>(T initialValue, T Function(T, Uint8List) combine) async {
+    if (_body != null) {
+      return combine(initialValue, Uint8List.fromList(utf8.encode(_body!)));
+    }
+    return initialValue;
   }
 
   @override

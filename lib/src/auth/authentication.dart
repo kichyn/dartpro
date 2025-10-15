@@ -72,17 +72,6 @@ class AuthenticationManager {
     this.lockoutDuration = const Duration(minutes: 15),
   });
 
-  String _hashPassword(String password, String salt) {
-    final bytes = utf8.encode(password + salt);
-    final digest = sha256.convert(bytes);
-    return digest.toString();
-  }
-
-  String _generateSalt() {
-    final random = Random.secure();
-    final saltBytes = List<int>.generate(32, (_) => random.nextInt(256));
-    return base64.encode(saltBytes);
-  }
 
   Future<String?> authenticate(String email, String password) async {
     // Check for rate limiting

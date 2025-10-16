@@ -10,6 +10,7 @@ export 'src/core/request.dart';
 export 'src/auth/authentication.dart';
 export 'src/auth/authorization.dart';
 export 'src/auth/jwt.dart';
+export 'src/auth/database_user_provider.dart';
 
 export 'src/database/database.dart';
 export 'src/database/query_builder.dart';

@@ -1,0 +1,50 @@
+name: Deploy Documentation
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+
+    - name: Setup Dart
+      uses: dart-lang/setup-dart@v1
+      with:
+        sdk: stable
+
+    - name: Install dependencies
+      run: dart pub get
+
+    - name: Generate documentation
+      run: ./scripts/generate_docs.sh
+
+    - name: Setup Node.js for docs
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+
+    - name: Install docs dependencies
+      run: |
+        cd docs
+        npm install -g docsify-cli
+        npm install
+
+    - name: Build docs
+      run: |
+        cd docs
+        docsify build . --dist ../docs-build
+
+    - name: Deploy to GitHub Pages
+      if: github.ref == 'refs/heads/main'
+      uses: peaceiris/actions-gh-pages@v3
+      with:
+        github_token: ${{ secrets.GITHUB_TOKEN }}
+        publish_dir: ./docs-build
+        cname: dartbackendframework.com

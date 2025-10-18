@@ -1,6 +1,7 @@
 #!/usr/bin/env dart
 
 import 'dart:io';
+import 'dart:convert';
 import 'package:args/args.dart';
 
 void main(List<String> arguments) async {
@@ -26,7 +27,8 @@ void main(List<String> arguments) async {
     ..addOption('port', abbr: 'p', help: 'Port to serve on', defaultsTo: '3000')
     ..addOption('host',
         abbr: 'h', help: 'Host to bind to', defaultsTo: 'localhost')
-    ..addOption('config', abbr: 'c', help: 'Configuration file path');
+    ..addOption('config', abbr: 'c', help: 'Configuration file path')
+    ..addFlag('hot-reload', abbr: 'r', help: 'Enable hot reload for development');
 
   // Migrate command
   parser.commands['migrate']!
@@ -468,10 +470,12 @@ Future<void> handleServe(ArgResults results) async {
   final port = int.parse(results['port'] as String);
   final host = results['host'] as String;
   final configPath = results['config'] as String?;
+  final hotReload = results['hot-reload'] as bool;
 
   print('Starting development server...');
   print('Host: $host');
   print('Port: $port');
+  print('Hot Reload: $hotReload');
 
   if (configPath != null) {
     print('Config: $configPath');
@@ -486,9 +490,23 @@ Future<void> handleServe(ArgResults results) async {
   }
 
   print('🚀 Server starting...');
-  // In a real implementation, this would start the server
-  // For now, we'll just show the command that would be run
-  print('Run: dart run lib/main.dart');
+
+  // Start the server process
+  final args = ['run', 'lib/main.dart'];
+  if (hotReload) {
+    args.add('--enable-vm-service');
+  }
+
+  final process = await Process.start('dart', args);
+  process.stdout.transform(utf8.decoder).listen((data) => stdout.write(data));
+  process.stderr.transform(utf8.decoder).listen((data) => stderr.write(data));
+
+  // Wait for the process to complete
+  final exitCode = await process.exitCode;
+  if (exitCode != 0) {
+    print('Server exited with code: $exitCode');
+    exit(exitCode);
+  }
 }
 
 Future<void> handleMigrate(ArgResults results) async {

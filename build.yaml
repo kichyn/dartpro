@@ -1,0 +1,19 @@
+# Build configuration for Dart Backend Framework
+# This file configures build_runner for code generation
+
+targets:
+  $default:
+    builders:
+      json_serializable:
+        options:
+          any_map: true
+          explicit_to_json: true
+          field_rename: snake
+        generate_for:
+          include:
+            - lib/src/models/*.dart
+            - lib/models/*.dart
+            - lib/**/*.dart
+        exclude:
+          - lib/**/*.g.dart
+          - lib/**/generated/**
